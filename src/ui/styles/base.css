@@ -22,6 +22,9 @@
   --radius: 12px;
   --r-ctl: 10px;
   --r-sm: 6px;
+  /* D27: square magazine controls with a flat hard offset shadow. */
+  --r-sq: 2px;
+  --hard: 3px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -157,6 +160,7 @@ ol {
   --sticker-fg: var(--ink);
   --doodle-a: var(--yellow);
   --doodle-b: var(--cobalt);
+  --hover-bg: color-mix(in srgb, var(--yellow) 45%, transparent);
 
   --pad: clamp(14px, 4.4cqmin, 40px);
   --gap: clamp(6px, 1.6cqh, 16px);
@@ -199,6 +203,7 @@ ol {
   --sticker-bg: var(--paper);
   --doodle-a: var(--paper);
   --doodle-b: var(--cobalt);
+  --hover-bg: color-mix(in srgb, var(--paper) 55%, transparent);
 }
 
 .fd-page--cobalt {
@@ -209,17 +214,18 @@ ol {
   --display: var(--paper);
   --squiggle: var(--yellow);
   --line: rgba(244, 242, 235, 0.6);
-  --shadow: #16245e;
+  --shadow: var(--ink);
   --opt-bd: var(--ink);
   --sel-bg: var(--yellow);
   --sel-fg: var(--ink);
   --primary-bg: var(--yellow);
   --primary-fg: var(--ink);
   --primary-bd: var(--ink);
-  --ghost-bg: transparent;
-  --ghost-fg: var(--paper);
-  --ghost-bd: var(--paper);
+  --ghost-bg: var(--paper);
+  --ghost-fg: var(--ink);
+  --ghost-bd: var(--ink);
   --focus: var(--yellow);
+  --hover-bg: rgba(244, 242, 235, 0.16);
   --sticker-bg: var(--yellow);
   --doodle-a: var(--yellow);
   --doodle-b: var(--paper);
@@ -337,7 +343,7 @@ ol {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 10px;
+  gap: 8px 8px;
   /* keep both bottom corner hot-zones free of controls (>=72px right, >=60px left) */
   padding-right: max(0px, calc(var(--corner) + 8px - max(var(--pad), env(safe-area-inset-right))));
   padding-left: max(0px, calc(var(--corner-l) + 4px - max(var(--pad), env(safe-area-inset-left))));
@@ -347,6 +353,10 @@ ol {
 
 .fd-nav > .fd-btn {
   flex: 0 0 auto;
+}
+
+.fd-nav > .fd-btn:not(.fd-btn--xl) {
+  padding: 0 0.7em;
 }
 
 /* Optional label part (" 시작", " 이전"): hidden visually on tight rows but kept in the
@@ -486,31 +496,35 @@ ol {
   z-index: 2;
 }
 
-/* --------------------------------------------------------------- controls */
+/* --------------------------------------------------------------- controls
+   D27 magazine typography: square buttons (radius 0-2px), solid ink border, flat hard offset
+   shadow; pressed = shadow removed + shifted into it. Primary = yellow, secondary = paper,
+   disabled = dashed and greyed. Nav buttons pair a small uppercase English label. */
 
 .fd-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4em;
+  gap: 0.45em;
   min-height: var(--target);
   min-width: var(--target);
-  padding: 0 1.1em;
+  padding: 0 1em;
   border: 2px solid var(--ghost-bd);
-  border-radius: var(--r-ctl);
+  border-radius: var(--r-sq);
   background: var(--ghost-bg);
   color: var(--ghost-fg);
-  font-family: var(--font-round);
-  font-weight: 400;
-  font-size: clamp(16px, 2.3cqmin, 18px);
+  font-family: var(--font-ko);
+  font-weight: 800;
+  font-size: clamp(15px, 2.2cqmin, 17px);
+  letter-spacing: -0.01em;
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: 0 3px 0 var(--shadow);
+  box-shadow: var(--hard) var(--hard) 0 var(--shadow);
   transition:
-    transform 0.18s var(--spring),
-    box-shadow 0.18s ease,
+    transform 0.1s ease,
+    box-shadow 0.1s ease,
     background-color 0.15s ease;
 }
 
@@ -518,21 +532,45 @@ ol {
   background: var(--primary-bg);
   color: var(--primary-fg);
   border-color: var(--primary-bd);
-  box-shadow:
-    0 4px 0 var(--shadow),
-    0 10px 16px -10px rgba(34, 34, 34, 0.45);
+}
+
+/* small uppercase English label, set off by a thin vertical rule */
+.fd-btn__en {
+  align-self: center;
+  padding-left: 0.55em;
+  border-left: 1.5px solid currentColor;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.fd-btn__ar {
+  font-family: var(--font-ko);
+  font-weight: 700;
+}
+
+/* narrow rows: English labels go first (accessible names are the Korean part only) */
+.fd-nav[data-tight] .fd-btn__en {
+  display: none;
 }
 
 .fd-btn--xl {
   min-height: 56px;
-  padding: 0 1.5em;
+  padding: 0 1.4em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
   font-size: clamp(20px, 3.4cqmin, 26px);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--shadow);
 }
 
 .fd-btn--icon {
   padding: 0;
-  font-family: var(--font-ko);
   font-size: 22px;
   font-weight: 800;
 }
@@ -550,22 +588,18 @@ ol {
 
 @media (hover: hover) {
   .fd-btn:hover:not(:disabled):not([aria-disabled='true']) {
-    transform: translateY(-2px) rotate(-1deg);
-    box-shadow: 0 5px 0 var(--shadow);
-  }
-  .fd-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
-    box-shadow:
-      0 6px 0 var(--shadow),
-      0 12px 18px -10px rgba(34, 34, 34, 0.45);
+    transform: translate(-1px, -1px);
+    box-shadow: calc(var(--hard) + 1px) calc(var(--hard) + 1px) 0 var(--shadow);
   }
 }
 
 .fd-btn:active:not(:disabled):not([aria-disabled='true']) {
-  transform: translateY(3px) scale(0.97);
+  transform: translate(var(--hard), var(--hard));
   box-shadow: 0 0 0 var(--shadow);
-  transition-duration: 0.06s;
+  transition-duration: 0.04s;
 }
 
+/* "레시피 찾아보기 ↗": a link styled as a secondary magazine button */
 .fd-link {
   display: inline-flex;
   align-items: center;
@@ -573,130 +607,140 @@ ol {
   gap: 0.3em;
   min-height: var(--target);
   padding: 0 1em;
-  border: 2px solid var(--cobalt);
-  border-radius: var(--r-ctl);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sq);
   background: var(--paper);
   color: var(--cobalt);
-  font-family: var(--font-round);
-  font-weight: 400;
+  font-family: var(--font-ko);
+  font-weight: 800;
   font-size: var(--fs-body);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 3px 0 var(--cobalt);
+  box-shadow: var(--hard) var(--hard) 0 var(--ink);
   transition:
-    transform 0.18s var(--spring),
-    box-shadow 0.18s ease;
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 @media (hover: hover) {
   .fd-link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 0 var(--cobalt);
+    transform: translate(-1px, -1px);
+    box-shadow: calc(var(--hard) + 1px) calc(var(--hard) + 1px) 0 var(--ink);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 }
 
 .fd-link:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--cobalt);
+  transform: translate(var(--hard), var(--hard));
+  box-shadow: 0 0 0 var(--ink);
 }
 
-/* Toggle option: squishy slightly-rounded tile. */
+/* Toggle option: a table-of-contents cell (number + label), separated by thin rules.
+   The rules live on the list items (see .fd-index / .fd-answers__list). */
 .fd-opt {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45em;
+  gap: 0.5em;
   width: 100%;
+  height: 100%;
   min-height: var(--target);
-  padding: 4px 12px;
-  border: 2px solid var(--opt-bd);
-  border-radius: var(--r-ctl);
-  background: var(--opt-bg);
-  color: var(--opt-fg);
-  font-family: var(--font-round);
-  font-weight: 400;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-ko);
+  font-weight: 700;
   font-size: var(--fs-body);
   line-height: 1.2;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: 0 3px 0 var(--shadow);
   transition:
-    transform 0.18s var(--spring),
-    box-shadow 0.18s ease,
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
+.fd-opt__no {
+  flex: 0 0 auto;
+  min-width: 1.5em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.8em;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
 .fd-opt__label {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
+.fd-opt__check:empty {
+  display: none;
+}
+
 .fd-opt__check {
-  display: inline-grid;
-  place-items: center;
   flex: 0 0 auto;
-  width: 1.35em;
-  height: 1.35em;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  width: 1em;
   font-family: var(--font-ko);
-  font-size: 0.8em;
   font-weight: 900;
-  line-height: 1;
+  text-align: center;
 }
 
 .fd-opt[aria-pressed='true'] {
   background: var(--sel-bg);
   color: var(--sel-fg);
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--shadow);
+}
+
+.fd-opt[aria-pressed='true'] .fd-opt__no {
+  color: inherit;
 }
 
 .fd-opt[aria-disabled='true'] {
   cursor: not-allowed;
-  border-style: dashed;
-  box-shadow: none;
   color: var(--muted);
-  background: transparent;
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(34, 34, 34, 0.06) 6px 7px);
+}
+
+.fd-opt[aria-disabled='true'] .fd-opt__no {
+  color: var(--muted);
 }
 
 @media (hover: hover) {
   .fd-opt:not([aria-pressed='true']):not([aria-disabled='true']):hover {
-    transform: translateY(-2px) rotate(-1.2deg);
-    box-shadow: 0 5px 0 var(--shadow);
+    background: var(--hover-bg);
   }
 }
 
 .fd-opt:not([aria-disabled='true']):active {
-  transform: translateY(3px) scale(0.96);
-  box-shadow: 0 0 0 var(--shadow);
-  transition-duration: 0.06s;
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition-duration: 0.04s;
 }
 
+/* chosen-ingredient chips: square sticker labels */
 .fd-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
+  gap: 0.5em;
   min-height: var(--target);
-  padding: 0 0.55em 0 1em;
+  padding: 0 0.45em 0 0.9em;
   border: 2px solid var(--ink);
-  border-radius: 8px;
+  border-radius: var(--r-sq);
   background: var(--yellow);
   color: var(--ink);
   font-family: var(--font-round);
   font-weight: 400;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
   transition:
-    transform 0.18s var(--spring),
-    box-shadow 0.18s ease;
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 .fd-chips li:nth-child(odd) .fd-chip {
@@ -708,7 +752,7 @@ ol {
 }
 
 .fd-chips li .fd-chip:active {
-  transform: translateY(3px) scale(0.96);
+  transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--ink);
 }
 
@@ -717,7 +761,6 @@ ol {
   place-items: center;
   width: 1.5em;
   height: 1.5em;
-  border-radius: 50%;
   background: var(--ink);
   color: var(--yellow);
   font-family: var(--font-ko);
@@ -757,10 +800,21 @@ ol {
   border-radius: 8px;
 }
 
+/* TOC cells sit edge to edge: draw the ring inside the cell; on a selected (filled) cell use
+   the cell's text colour so the ring always contrasts. */
+.fd-page .fd-opt:focus-visible {
+  outline-offset: -5px;
+}
+
+.fd-page .fd-opt[aria-pressed='true']:focus-visible {
+  outline-color: var(--sel-fg);
+}
+
+/* underline search: cobalt underline + a visible ring (always, also for mouse focus) */
 input.fd-search__input:focus-visible,
 input.fd-search__input:focus {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

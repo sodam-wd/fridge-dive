@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import type { QuestionPageProps } from '../../contracts.ts';
 import { asset } from '../components/asset.ts';
+import { BtnLabel } from '../components/BtnLabel.tsx';
 import { Heart, Sparkle, Squiggle, Star, Tape } from '../components/Doodles.tsx';
 import { Label } from '../components/Label.tsx';
 import { PageShell, type Tone } from '../components/PageShell.tsx';
@@ -46,7 +47,7 @@ export function QuestionPage(p: QuestionPageProps) {
       nav={
         <>
           <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
-            <span aria-hidden="true">←</span> 이전
+            <BtnLabel before="←" ko="이전" en="PREV" />
           </button>
           <button
             type="button"
@@ -55,7 +56,7 @@ export function QuestionPage(p: QuestionPageProps) {
             aria-describedby={p.canNext ? undefined : hintId}
             onClick={next}
           >
-            다음 <span aria-hidden="true">→</span>
+            <BtnLabel ko="다음" en="NEXT" after="→" />
           </button>
           {!p.canNext ? (
             <span id={hintId} className="fd-nav__hint">
@@ -99,28 +100,35 @@ export function QuestionPage(p: QuestionPageProps) {
 
         <div className="fd-answers" role="group" aria-labelledby={headingId} data-no-curl>
           <ul className={`fd-answers__list fd-answers__list--n${p.options.length}`}>
-            {p.options.map((o) => {
+            {p.options.map((o, i) => {
               const on = selected.has(o.id);
               return (
                 <li key={o.id}>
                   <button type="button" className="fd-opt fd-opt--answer" aria-pressed={on} onClick={() => p.onToggle(o.id)}>
-                    <span className="fd-opt__box" aria-hidden="true">
-                      {on ? '✓' : ''}
+                    <span className="fd-opt__no" aria-hidden="true">
+                      {pad2(i + 1)}
                     </span>
                     <span className="fd-opt__label">
                       <Label text={o.label} />
+                    </span>
+                    <span className="fd-opt__check" aria-hidden="true">
+                      {on ? '✓' : ''}
                     </span>
                   </button>
                 </li>
               );
             })}
+            {p.options.length % 2 ? <li className="fd-answers__blank" aria-hidden="true" /> : null}
           </ul>
           <button type="button" className="fd-opt fd-opt--none" aria-pressed={p.none} onClick={p.onToggleNone}>
-            <span className="fd-opt__box" aria-hidden="true">
-              {p.none ? '✓' : ''}
+            <span className="fd-opt__no" aria-hidden="true">
+              —
             </span>
             <span className="fd-opt__label">해당 없음</span>
             <span className="fd-opt__sub">이 중엔 없어요</span>
+            <span className="fd-opt__check" aria-hidden="true">
+              {p.none ? '✓' : ''}
+            </span>
           </button>
         </div>
       </div>

@@ -204,19 +204,49 @@
   user-select: none;
 }
 
+/* D27 search: no box — one thick ink underline, a magnifier, and a small label above. */
 .fd-search {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
   width: min(100%, 26em);
+  text-align: left;
+}
+
+.fd-search__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.fd-search__label-en {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--cobalt);
+}
+
+.fd-search__field {
+  position: relative;
+  display: block;
 }
 
 .fd-search__icon {
   position: absolute;
-  left: 14px;
+  left: 2px;
   top: 50%;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   transform: translateY(-50%);
-  color: var(--cobalt);
+  color: var(--ink);
   pointer-events: none;
 }
 
@@ -227,22 +257,34 @@
 }
 
 .fd-search__input {
+  display: block;
   width: 100%;
-  min-height: 48px;
-  padding: 0 18px 0 42px;
-  border: 2px solid var(--ink);
-  border-radius: var(--r-ctl);
-  background: var(--paper);
+  min-height: 46px;
+  padding: 0 6px 0 34px;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   font-size: max(16px, var(--fs-body)); /* >=16px: no iOS zoom on focus */
-  font-weight: 600;
-  box-shadow: inset 0 2px 0 rgba(34, 34, 34, 0.08), 0 3px 0 var(--ink);
+  font-weight: 700;
+  box-shadow: none;
   -webkit-appearance: none;
   appearance: none;
 }
 
+.fd-search__input:focus {
+  border-bottom-color: var(--cobalt);
+  background: color-mix(in srgb, var(--cobalt) 6%, transparent);
+}
+
+.fd-search__field:focus-within .fd-search__icon {
+  color: var(--cobalt);
+}
+
 .fd-search__input::placeholder {
   color: #6b6964;
+  font-weight: 500;
 }
 
 .fd-picker {
@@ -252,30 +294,27 @@
   justify-items: center;
 }
 
+/* D27 table of contents: 3 numbered cells per row, thick top rule, thin rules between. */
 .fd-index {
-  --col-gap: clamp(6px, 1.6cqw, 12px);
   width: 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 1.4cqh, 12px) var(--col-gap);
-  padding: 2px 2px 4px;
+  border-top: 2px solid var(--fg);
 }
 
 .fd-index > li {
-  flex: 0 0 calc((100% - 2 * var(--col-gap)) / 3);
+  flex: 0 0 calc(100% / 3);
   min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fd-index > li:nth-child(3n + 2),
+.fd-index > li:nth-child(3n + 3) {
+  border-left: 1px solid var(--line);
 }
 
 .fd-index .fd-opt {
-  border-radius: var(--r-ctl);
   min-height: max(var(--target), 6cqh);
-}
-
-.fd-index .fd-opt .fd-opt__check {
-  position: absolute;
-  top: -8px;
-  right: -4px;
 }
 
 .fd-picker__bar {
@@ -407,9 +446,28 @@
   }
 }
 
-@container mag (max-width: 380px) {
+/* narrow cells: the number becomes a small corner index, the label centers */
+@container mag (max-width: 440px) {
   .fd-index .fd-opt {
-    padding: 4px 6px;
+    justify-content: center;
+    padding: 12px 4px 4px;
+    text-align: center;
+  }
+  .fd-index .fd-opt__label {
+    flex: 0 1 auto;
+  }
+  .fd-index .fd-opt__no {
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    min-width: 0;
+    font-size: 10px;
+  }
+  .fd-index .fd-opt__check {
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    font-size: 12px;
   }
 }
 
@@ -499,96 +557,52 @@
   width: min(100%, 30em);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: clamp(10px, 1.8cqh, 18px);
+  align-items: stretch;
+  gap: clamp(8px, 1.4cqh, 14px);
 }
 
+/* D27 table of contents: 2 numbered cells per row */
 .fd-answers__list {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(10px, 1.8cqh, 16px) clamp(10px, 2.4cqw, 16px);
-  padding-top: 2px;
+  border-top: 2px solid var(--fg);
 }
 
 .fd-answers__list > li {
-  flex: 0 0 calc(50% - clamp(10px, 2.4cqw, 16px) / 2);
+  flex: 0 0 50%;
   min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fd-answers__list > li:nth-child(even) {
+  border-left: 1px solid var(--line);
 }
 
 .fd-opt--answer,
 .fd-opt--none {
   min-height: max(52px, 7.6cqh);
-  font-size: clamp(18px, 3.2cqmin, 24px);
-  border-radius: 12px;
+  font-size: clamp(18px, 3.2cqmin, 22px);
 }
 
 .fd-opt--answer {
-  padding: 6px 14px;
+  padding: 6px 10px;
 }
 
-/* gentle sticker tilt, alternating */
-.fd-answers__list > li:nth-child(4n + 1) .fd-opt--answer:not([aria-pressed='true']) {
-  rotate: -1.2deg;
-}
-
-.fd-answers__list > li:nth-child(4n + 2) .fd-opt--answer:not([aria-pressed='true']) {
-  rotate: 1deg;
-}
-
-.fd-answers__list > li:nth-child(4n + 3) .fd-opt--answer:not([aria-pressed='true']) {
-  rotate: 0.8deg;
-}
-
-.fd-answers__list > li:nth-child(4n + 4) .fd-opt--answer:not([aria-pressed='true']) {
-  rotate: -0.8deg;
-}
-
-.fd-opt__box {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 1.2em;
-  height: 1.2em;
-  border: 2px solid currentColor;
-  border-radius: 5px;
-  font-family: var(--font-ko);
-  font-size: 0.85em;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.fd-opt[aria-pressed='true'] .fd-opt__box {
-  background: var(--yellow);
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.fd-page--cobalt .fd-opt[aria-pressed='true'] .fd-opt__box {
-  background: var(--ink);
-  color: var(--yellow);
-}
-
+/* "해당 없음": a full-width row between dashed rules */
 .fd-opt--none {
-  width: auto;
-  min-width: min(100%, 15em);
-  padding: 6px 22px;
+  justify-content: center;
   flex-wrap: wrap;
   column-gap: 0.5em;
   row-gap: 0;
-  border-style: dashed;
-  background: transparent;
-  color: var(--fg);
-  border-color: var(--fg);
-  box-shadow: none;
+  padding: 6px 14px;
+  border-top: 2px dashed var(--fg);
+  border-bottom: 2px dashed var(--fg);
+  text-align: center;
 }
 
-.fd-opt--none[aria-pressed='true'] {
-  border-style: solid;
-  border-color: var(--opt-bd);
-  background: var(--sel-bg);
-  color: var(--sel-fg);
+.fd-opt--none .fd-opt__label {
+  flex: 0 0 auto;
 }
 
 .fd-opt__sub {
@@ -657,6 +671,9 @@
   .fd-opt--none {
     min-height: var(--target);
     font-size: clamp(17px, 2.6cqmin, 20px);
+  }
+  .fd-answers {
+    width: 100%;
   }
   .fd-bigno {
     display: none;
@@ -1014,9 +1031,6 @@
   .fd-results .fd-nav > .fd-btn {
     padding: 0 0.55em;
     font-size: 15px;
-  }
-  .fd-results .fd-btn__arrow {
-    display: none;
   }
 }
 

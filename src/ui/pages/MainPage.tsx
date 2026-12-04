@@ -1,6 +1,7 @@
 import { useId, useRef, type FormEvent } from 'react';
 import type { MainPageProps } from '../../contracts.ts';
 import { asset } from '../components/asset.ts';
+import { BtnLabel } from '../components/BtnLabel.tsx';
 import { Heart, Sparkle, Squiggle, Tape } from '../components/Doodles.tsx';
 import { Label } from '../components/Label.tsx';
 import { PageShell } from '../components/PageShell.tsx';
@@ -22,6 +23,11 @@ export function MainPage(p: MainPageProps) {
   const selectedIds = new Set(p.selected.map((s) => s.id));
   const full = p.selected.length >= p.maxMain;
   const trimmed = p.query.trim();
+  // TOC numbering across pages: non-last pages are always full, the last page ends at matchCount.
+  const lastListPage = p.listPage >= p.listPageCount - 1;
+  const firstNo = lastListPage ? Math.max(1, p.matchCount - p.items.length + 1) : p.listPage * p.items.length + 1;
+  // Blank cells complete the last row so the ruled grid stays rectangular on short pages.
+  const blanks = (3 - (p.items.length % 3)) % 3;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -47,7 +53,7 @@ export function MainPage(p: MainPageProps) {
       nav={
         <>
           <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
-            <span aria-hidden="true">←</span> 이전
+            <BtnLabel before="←" ko="이전" en="PREV" />
           </button>
           <button
             type="button"
@@ -56,7 +62,7 @@ export function MainPage(p: MainPageProps) {
             aria-describedby={p.canNext ? undefined : hintId}
             onClick={next}
           >
-            다음 <span aria-hidden="true">→</span>
+            <BtnLabel ko="다음" en="NEXT" after="→" />
           </button>
           {!p.canNext ? (
             <span id={hintId} className="fd-nav__hint">
@@ -85,29 +91,34 @@ export function MainPage(p: MainPageProps) {
         </div>
 
         <form className="fd-search" role="search" onSubmit={onSubmit} data-no-curl>
-          <label htmlFor={searchId} className="fd-sr-only">
+          <label htmlFor={searchId} className="fd-search__label">
             재료 검색
+            <span className="fd-search__label-en" lang="en" aria-hidden="true">
+              SEARCH
+            </span>
           </label>
-          <span className="fd-search__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false">
-              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
-              <path d="M15.5 15.5l5 5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-            </svg>
+          <span className="fd-search__field">
+            <span className="fd-search__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
+                <path d="M15.5 15.5l5 5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="square" />
+              </svg>
+            </span>
+            <input
+              ref={inputRef}
+              id={searchId}
+              className="fd-search__input"
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="예: 감자, 계란"
+              value={p.query}
+              onChange={(e) => p.onQueryChange(e.target.value)}
+            />
           </span>
-          <input
-            ref={inputRef}
-            id={searchId}
-            className="fd-search__input"
-            type="search"
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="재료 검색 (예: 감자, 계란)"
-            value={p.query}
-            onChange={(e) => p.onQueryChange(e.target.value)}
-          />
         </form>
 
         <div className="fd-picker" data-no-curl>
@@ -131,7 +142,7 @@ export function MainPage(p: MainPageProps) {
             </div>
           ) : (
             <ul className="fd-index" aria-label="주재료 후보">
-              {p.items.map((item) => {
+              {p.items.map((item, i) => {
                 const on = selectedIds.has(item.id);
                 const locked = full && !on;
                 return (
@@ -146,18 +157,22 @@ export function MainPage(p: MainPageProps) {
                         if (!locked) p.onToggle(item.id);
                       }}
                     >
+                      <span className="fd-opt__no" aria-hidden="true">
+                        {String(firstNo + i).padStart(2, '0')}
+                      </span>
                       <span className="fd-opt__label">
                         <Label text={item.label} />
                       </span>
-                      {on ? (
-                        <span className="fd-opt__check" aria-hidden="true">
-                          ✓
-                        </span>
-                      ) : null}
+                      <span className="fd-opt__check" aria-hidden="true">
+                        {on ? '✓' : ''}
+                      </span>
                     </button>
                   </li>
                 );
               })}
+              {Array.from({ length: blanks }, (_, i) => (
+                <li key={`blank-${i}`} className="fd-index__blank" aria-hidden="true" />
+              ))}
             </ul>
           )}
 

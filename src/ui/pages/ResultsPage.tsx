@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import type { ResultItem, ResultsPageProps } from '../../contracts.ts';
 import type { Ingredient } from '../../domain/types.ts';
+import { BtnLabel } from '../components/BtnLabel.tsx';
 import { CurlyArrow, Heart, Sparkle, Squiggle, Star, Tape } from '../components/Doodles.tsx';
 import { PageShell } from '../components/PageShell.tsx';
 import { useFitReport } from '../components/useFitReport.ts';
@@ -80,16 +81,22 @@ export function ResultsPage(p: ResultsPageProps) {
   const nav = (
     <>
       <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
-        <span aria-hidden="true">←</span>
-        <span className="fd-btn__opt fd-btn__opt--prev"> 이전</span>
+        <BtnLabel before="←" ko={<span className="fd-btn__opt fd-btn__opt--prev">이전</span>} en="PREV" />
       </button>
       {p.hasMore ? (
         <button type="button" className={`fd-btn ${empty ? 'fd-btn--ghost' : 'fd-btn--primary'}`} onClick={p.onMore}>
-          추가 결과<span className="fd-btn__arrow" aria-hidden="true"> →</span>
+          <BtnLabel ko="추가 결과" en="MORE" />
         </button>
       ) : null}
       <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onRestart}>
-        다시<span className="fd-btn__opt fd-btn__opt--restart"> 시작</span>
+        <BtnLabel
+          ko={
+            <>
+              다시<span className="fd-btn__opt fd-btn__opt--restart"> 시작</span>
+            </>
+          }
+          en="RESTART"
+        />
       </button>
     </>
   );
@@ -153,6 +160,9 @@ export function ResultsPage(p: ResultsPageProps) {
             {/* In the note (not the nav) so the nav row stays one line on narrow phones (D25). */}
             <button type="button" className="fd-btn fd-btn--primary" onClick={p.onEditIngredients} data-no-curl>
               재료 수정
+              <span className="fd-btn__en" lang="en" aria-hidden="true">
+                EDIT
+              </span>
             </button>
             <CurlyArrow className="fd-results__empty-arrow" />
           </div>

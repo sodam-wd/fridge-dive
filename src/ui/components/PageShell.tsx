@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useNavFit } from './useNavFit.ts';
 
 export type Tone = 'paper' | 'yellow' | 'cobalt';
 
@@ -25,8 +26,12 @@ interface PageShellProps {
 
 /** One magazine page: sticker masthead / centered body / nav. Fills the frame, never scrolls. */
 export function PageShell({ tone, className, kicker, folio, labelledBy, children, nav, navLabel = '페이지 이동', deco }: PageShellProps) {
+  const pageRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  useNavFit(pageRef, navRef);
   return (
     <section
+      ref={pageRef}
       className={`fd-page fd-page--${tone}${className ? ` ${className}` : ''}`}
       data-tone={tone}
       data-bg={TONE_BG[tone]}
@@ -47,7 +52,7 @@ export function PageShell({ tone, className, kicker, folio, labelledBy, children
       </header>
       <div className="fd-body">{children}</div>
       {nav ? (
-        <nav className="fd-nav" aria-label={navLabel} data-no-curl>
+        <nav ref={navRef} className="fd-nav" aria-label={navLabel} data-no-curl>
           {nav}
         </nav>
       ) : null}
