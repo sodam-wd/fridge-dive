@@ -7,3 +7,4 @@ Thumbs.db
 *.map
 coverage/
 tests/
+*.tsbuildinfo
