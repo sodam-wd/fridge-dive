@@ -1,0 +1,195 @@
+/* Page curl (motion). Layers: live page (bottom, untouched) → cover/reveal overlays (30/31)
+   → flap = back of the sheet (34) → busy blocker (39) → corner hot-zones (40). */
+.fd-curl {
+  --fd-curl-paper: #f4f2eb;
+  --fd-curl-back: #eeebe2;
+  --fd-curl-ink: 34, 34, 34;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fd-curl__live {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+
+.fd-curl__layer,
+.fd-curl__flapwrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.fd-curl__layer--cover {
+  z-index: 30;
+}
+.fd-curl__layer--reveal {
+  z-index: 31;
+}
+.fd-curl.is-folded .fd-curl__layer--reveal,
+.fd-curl.is-folded .fd-curl__flapwrap,
+.fd-curl.is-folded .fd-curl__layer--cover:not([data-fill='none']) {
+  visibility: visible;
+}
+
+.fd-curl__paper,
+.fd-curl__slot,
+.fd-curl__snap {
+  position: absolute;
+  inset: 0;
+}
+
+.fd-curl__paper {
+  display: none;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%),
+    var(--fd-curl-paper);
+}
+.fd-curl__layer[data-fill='paper'] .fd-curl__paper {
+  display: block;
+}
+.fd-curl__layer--reveal[data-fill='paper'] .fd-curl__paper {
+  /* the next sheet lying underneath, slightly in the flap's shadow */
+  background:
+    linear-gradient(315deg, rgba(var(--fd-curl-ink), 0.08), rgba(var(--fd-curl-ink), 0) 60%),
+    var(--fd-curl-paper);
+}
+
+.fd-curl__snap {
+  background: var(--fd-curl-paper);
+  overflow: hidden;
+}
+.fd-curl__snap,
+.fd-curl__snap * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* coordinate frame aligned with the fold line: +x points towards the original corner */
+.fd-curl__frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.fd-curl__ushade {
+  position: absolute;
+  left: 0;
+  top: -2000px;
+  width: 100px;
+  height: 4000px;
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    to right,
+    rgba(var(--fd-curl-ink), 0.38) 0%,
+    rgba(var(--fd-curl-ink), 0.16) 30%,
+    rgba(var(--fd-curl-ink), 0) 100%
+  );
+}
+
+.fd-curl__flapwrap {
+  z-index: 34;
+  filter: drop-shadow(-2px 3px 5px rgba(var(--fd-curl-ink), 0.28));
+}
+
+.fd-curl__flap {
+  position: absolute;
+  inset: 0;
+  background: var(--fd-curl-back);
+}
+
+/* curvature shading on the back: crease at the fold, highlight on the bend, soft falloff */
+.fd-curl__fshade {
+  position: absolute;
+  right: 0;
+  top: -2000px;
+  width: 100px;
+  height: 4000px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(
+    to left,
+    rgba(var(--fd-curl-ink), 0.18) 0%,
+    rgba(var(--fd-curl-ink), 0.06) 3%,
+    rgba(255, 255, 255, 0.7) 14%,
+    rgba(255, 255, 255, 0.25) 38%,
+    rgba(var(--fd-curl-ink), 0.03) 70%,
+    rgba(var(--fd-curl-ink), 0.1) 100%
+  );
+}
+
+/* resting/hover hint transitions (idle only) */
+.fd-curl.is-hinting .fd-curl__layer,
+.fd-curl.is-hinting .fd-curl__flap,
+.fd-curl.is-hinting .fd-curl__frame,
+.fd-curl.is-hinting .fd-curl__ushade,
+.fd-curl.is-hinting .fd-curl__fshade {
+  transition:
+    clip-path 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.fd-curl__blocker {
+  position: absolute;
+  inset: 0;
+  z-index: 39;
+  display: none;
+}
+.fd-curl.is-busy .fd-curl__blocker {
+  display: block;
+}
+
+.fd-curl__zone {
+  position: absolute;
+  bottom: 0;
+  z-index: 40;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fd-curl__zone--fwd {
+  right: 0;
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+}
+.fd-curl.has-forward .fd-curl__zone--fwd {
+  cursor: grab;
+}
+.fd-curl__zone--bwd {
+  left: 0;
+  width: 56px;
+  height: 56px;
+  cursor: grab;
+}
+/* subtle edge of the previous sheet peeking at the bottom-left */
+.fd-curl__zone--bwd::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(45deg, rgba(var(--fd-curl-ink), 0.16), rgba(var(--fd-curl-ink), 0) 55%);
+  pointer-events: none;
+}
+.fd-curl.is-busy .fd-curl__zone {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-curl.is-hinting .fd-curl__layer,
+  .fd-curl.is-hinting .fd-curl__flap,
+  .fd-curl.is-hinting .fd-curl__frame,
+  .fd-curl.is-hinting .fd-curl__ushade,
+  .fd-curl.is-hinting .fd-curl__fshade {
+    transition: none;
+  }
+}
