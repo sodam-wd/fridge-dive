@@ -1,0 +1,226 @@
+import { useId, useRef, type FormEvent } from 'react';
+import type { MainPageProps } from '../../contracts.ts';
+import { MAIN_PAGE_SIZE, MAIN_PAGE_SIZE_COMPACT } from '../../domain/types.ts';
+import { asset } from '../components/asset.ts';
+import { Label } from '../components/Label.tsx';
+import { PageShell } from '../components/PageShell.tsx';
+import { useFocusOnChange } from '../components/useFocusOnChange.ts';
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+export function MainPage(p: MainPageProps) {
+  const uid = useId();
+  const headingId = `${uid}-h`;
+  const searchId = `${uid}-q`;
+  const hintId = `${uid}-hint`;
+  const fullId = `${uid}-full`;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useFocusOnChange(headingRef, 'main');
+
+  const selectedIds = new Set(p.selected.map((s) => s.id));
+  const full = p.selected.length >= p.maxMain;
+  const pageSize = p.compact ? MAIN_PAGE_SIZE_COMPACT : MAIN_PAGE_SIZE;
+  const firstNo = p.listPage * pageSize + 1;
+  const trimmed = p.query.trim();
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    inputRef.current?.blur(); // close the mobile keyboard
+  };
+
+  const next = () => {
+    if (p.canNext) p.onNext();
+  };
+
+  return (
+    <PageShell
+      tone="paper"
+      className={`fd-main${p.compact ? ' is-compact' : ''}`}
+      kicker={
+        <>
+          P.01 <span aria-hidden="true">·</span> THE MAIN INGREDIENT
+        </>
+      }
+      folio="01"
+      labelledBy={headingId}
+      nav={
+        <>
+          <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
+            <span aria-hidden="true">←</span> 이전
+          </button>
+          <button
+            type="button"
+            className="fd-btn fd-btn--primary"
+            aria-disabled={!p.canNext}
+            aria-describedby={p.canNext ? undefined : hintId}
+            onClick={next}
+          >
+            다음 <span aria-hidden="true">→</span>
+          </button>
+          {!p.canNext ? (
+            <span id={hintId} className="fd-nav__hint">
+              재료를 하나 이상 고르면 넘어갈 수 있어요
+            </span>
+          ) : null}
+        </>
+      }
+    >
+      <div className="fd-main__layout">
+        <div className="fd-main__head">
+          <div className="fd-main__titles">
+            <p className="fd-display" lang="en" aria-hidden="true">
+              The Main Ingredient
+            </p>
+            <h1 id={headingId} ref={headingRef} tabIndex={-1} data-curl-focus className="fd-deck">
+              오늘 꼭 사용하고 싶은 재료는?
+            </h1>
+          </div>
+          {!p.compact ? (
+            <img className="fd-main__fridge fd-deco" src={asset('fridge-open.png')} alt="" aria-hidden="true" draggable={false} />
+          ) : null}
+        </div>
+
+        <form className="fd-search" role="search" onSubmit={onSubmit} data-no-curl>
+          <label htmlFor={searchId} className="fd-label">
+            재료 검색
+          </label>
+          <input
+            ref={inputRef}
+            id={searchId}
+            className="fd-search__input"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="예: 감자, 계란"
+            value={p.query}
+            onChange={(e) => p.onQueryChange(e.target.value)}
+          />
+        </form>
+
+        <div className="fd-picker" data-no-curl>
+          <div className="fd-picker__bar">
+            <p className="fd-picker__count" aria-live="polite">
+              {p.matchCount > 0 ? (
+                <>
+                  {trimmed ? '검색 결과 ' : '재료 '}
+                  <strong>{p.matchCount}</strong>개
+                </>
+              ) : (
+                '검색 결과 없음'
+              )}
+            </p>
+            {p.matchCount > 0 && p.listPageCount > 1 ? (
+              <div className="fd-pager" role="group" aria-label="재료 목록 페이지">
+                <button
+                  type="button"
+                  className="fd-btn fd-btn--icon"
+                  aria-label="이전 목록"
+                  disabled={p.listPage <= 0}
+                  onClick={() => p.onListPage(p.listPage - 1)}
+                >
+                  ‹
+                </button>
+                <span className="fd-pager__no">
+                  <span className="fd-sr-only">목록 </span>
+                  {p.listPage + 1} / {p.listPageCount}
+                </span>
+                <button
+                  type="button"
+                  className="fd-btn fd-btn--icon"
+                  aria-label="다음 목록"
+                  disabled={p.listPage >= p.listPageCount - 1}
+                  onClick={() => p.onListPage(p.listPage + 1)}
+                >
+                  ›
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          {p.matchCount === 0 ? (
+            <div className="fd-empty">
+              <p>
+                <strong>&lsquo;{trimmed}&rsquo;</strong>에 맞는 재료를 찾지 못했어요. 다른 이름으로 검색해 보세요.
+              </p>
+              <button
+                type="button"
+                className="fd-btn fd-btn--ghost"
+                onClick={() => {
+                  p.onQueryChange('');
+                  inputRef.current?.focus();
+                }}
+              >
+                검색어 지우기
+              </button>
+            </div>
+          ) : (
+            <ul className="fd-index" aria-label="주재료 후보">
+              {p.items.map((item, i) => {
+                const on = selectedIds.has(item.id);
+                const locked = full && !on;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="fd-opt"
+                      aria-pressed={on}
+                      aria-disabled={locked || undefined}
+                      aria-describedby={locked ? fullId : undefined}
+                      onClick={() => {
+                        if (!locked) p.onToggle(item.id);
+                      }}
+                    >
+                      <span className="fd-opt__no" aria-hidden="true">
+                        {pad2(firstNo + i)}
+                      </span>
+                      <span className="fd-opt__label">
+                        <Label text={item.label} />
+                      </span>
+                      <span className="fd-opt__check" aria-hidden="true">
+                        {on ? '✓' : ''}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="fd-chosen" data-no-curl>
+          <p className="fd-label">
+            고른 재료{' '}
+            <span className="fd-chosen__count">
+              {p.selected.length}/{p.maxMain}
+            </span>
+          </p>
+          {p.selected.length === 0 ? (
+            <p className="fd-chosen__empty">아직 고른 재료가 없어요. 1~{p.maxMain}개를 골라 주세요.</p>
+          ) : (
+            <ul className="fd-chips" aria-label="고른 재료">
+              {p.selected.map((s) => (
+                <li key={s.id}>
+                  <button type="button" className="fd-chip" aria-label={`${s.label} 선택 해제`} onClick={() => p.onToggle(s.id)}>
+                    <Label text={s.label} />
+                    <span className="fd-chip__x" aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {full ? (
+            <p id={fullId} className="fd-chosen__full" role="note">
+              최대 {p.maxMain}개까지 고를 수 있어요. 바꾸려면 ×로 하나를 지워 주세요.
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </PageShell>
+  );
+}
