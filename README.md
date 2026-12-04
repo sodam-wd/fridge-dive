@@ -6,6 +6,8 @@
 
 <p align="center"><b>쓰고 싶은 재료 하나에서 시작해, 질문 몇 개로 오늘의 요리를 찾는 잡지형 냉장고 파먹기</b></p>
 
+<p align="center"><a href="https://sodam-wd.github.io/fridge-dive/"><b>▶ 지금 바로 열어 보기 — sodam-wd.github.io/fridge-dive</b></a></p>
+
 <p align="center">
   <img alt="version" src="https://img.shields.io/badge/version-1.0.0-263FA0">
   <img alt="platform" src="https://img.shields.io/badge/platform-Web-F4D34F">
@@ -29,7 +31,7 @@
 
 웹 브라우저에서 접속하면 바로 실행됩니다. 설치는 필요 없습니다.
 
-> 실행 링크: GitHub Pages 배포 후 이곳에 추가됩니다.
+> 실행 링크: **https://sodam-wd.github.io/fridge-dive/**
 
 ### 1. 표지 — 시작하기
 **LET'S DIVE!** 버튼을 누르거나, 오른쪽 아래 모서리를 잡고 왼쪽 위로 끌어 페이지를 넘깁니다. 짧게 끌다 놓으면 페이지가 제자리로 돌아갑니다.
