@@ -1,4 +1,6 @@
-// Editorial magazine UI (U1). Public surface used by App.tsx.
+// Editorial magazine UI (U1/U2 "sticker diary magazine"). Public surface used by App.tsx.
+// D24: Jua (OFL) bundled locally via @fontsource — unicode-range subsets, no external CDN.
+import '@fontsource/jua/index.css';
 import './styles/base.css';
 import './styles/pages.css';
 

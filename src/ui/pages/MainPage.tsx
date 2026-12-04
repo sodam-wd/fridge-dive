@@ -1,12 +1,10 @@
 import { useId, useRef, type FormEvent } from 'react';
 import type { MainPageProps } from '../../contracts.ts';
-import { MAIN_PAGE_SIZE, MAIN_PAGE_SIZE_COMPACT } from '../../domain/types.ts';
 import { asset } from '../components/asset.ts';
+import { Heart, Sparkle, Squiggle, Tape } from '../components/Doodles.tsx';
 import { Label } from '../components/Label.tsx';
 import { PageShell } from '../components/PageShell.tsx';
 import { useFocusOnChange } from '../components/useFocusOnChange.ts';
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
 
 export function MainPage(p: MainPageProps) {
   const uid = useId();
@@ -20,8 +18,6 @@ export function MainPage(p: MainPageProps) {
 
   const selectedIds = new Set(p.selected.map((s) => s.id));
   const full = p.selected.length >= p.maxMain;
-  const pageSize = p.compact ? MAIN_PAGE_SIZE_COMPACT : MAIN_PAGE_SIZE;
-  const firstNo = p.listPage * pageSize + 1;
   const trimmed = p.query.trim();
 
   const onSubmit = (e: FormEvent) => {
@@ -44,6 +40,7 @@ export function MainPage(p: MainPageProps) {
       }
       folio="01"
       labelledBy={headingId}
+      deco={<Tape className="fd-tape--tr" />}
       nav={
         <>
           <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
@@ -66,25 +63,34 @@ export function MainPage(p: MainPageProps) {
         </>
       }
     >
-      <div className="fd-main__layout">
-        <div className="fd-main__head">
-          <div className="fd-main__titles">
-            <p className="fd-display" lang="en" aria-hidden="true">
-              The Main Ingredient
-            </p>
-            <h1 id={headingId} ref={headingRef} tabIndex={-1} data-curl-focus className="fd-deck">
-              오늘 꼭 사용하고 싶은 재료는?
-            </h1>
-          </div>
+      <div className="fd-center fd-main__stack">
+        <div className="fd-head">
           {!p.compact ? (
-            <img className="fd-main__fridge fd-deco" src={asset('fridge-open.png')} alt="" aria-hidden="true" draggable={false} />
+            <span className="fd-main__polaroid fd-deco" aria-hidden="true">
+              <Tape className="fd-tape--mini" />
+              <img src={asset('fridge-open.png')} alt="" draggable={false} />
+            </span>
           ) : null}
+          <p className="fd-display" lang="en" aria-hidden="true">
+            <span className="fd-display__text">The Main Ingredient</span>
+            <Squiggle className="fd-display__squiggle" />
+            <Sparkle className="fd-display__sparkle" />
+          </p>
+          <h1 id={headingId} ref={headingRef} tabIndex={-1} data-curl-focus className="fd-deck">
+            오늘 꼭 사용하고 싶은 재료는?
+          </h1>
         </div>
 
         <form className="fd-search" role="search" onSubmit={onSubmit} data-no-curl>
-          <label htmlFor={searchId} className="fd-label">
+          <label htmlFor={searchId} className="fd-sr-only">
             재료 검색
           </label>
+          <span className="fd-search__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
+              <path d="M15.5 15.5l5 5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+            </svg>
+          </span>
           <input
             ref={inputRef}
             id={searchId}
@@ -95,13 +101,63 @@ export function MainPage(p: MainPageProps) {
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="예: 감자, 계란"
+            placeholder="재료 검색 (예: 감자, 계란)"
             value={p.query}
             onChange={(e) => p.onQueryChange(e.target.value)}
           />
         </form>
 
         <div className="fd-picker" data-no-curl>
+          {p.matchCount === 0 ? (
+            <div className="fd-empty fd-note">
+              <p>
+                <strong>&lsquo;{trimmed}&rsquo;</strong>에 맞는 재료를 찾지 못했어요.
+                <br />
+                다른 이름으로 검색해 보세요.
+              </p>
+              <button
+                type="button"
+                className="fd-btn fd-btn--ghost"
+                onClick={() => {
+                  p.onQueryChange('');
+                  inputRef.current?.focus();
+                }}
+              >
+                검색어 지우기
+              </button>
+            </div>
+          ) : (
+            <ul className="fd-index" aria-label="주재료 후보">
+              {p.items.map((item) => {
+                const on = selectedIds.has(item.id);
+                const locked = full && !on;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className="fd-opt"
+                      aria-pressed={on}
+                      aria-disabled={locked || undefined}
+                      aria-describedby={locked ? fullId : undefined}
+                      onClick={() => {
+                        if (!locked) p.onToggle(item.id);
+                      }}
+                    >
+                      <span className="fd-opt__label">
+                        <Label text={item.label} />
+                      </span>
+                      {on ? (
+                        <span className="fd-opt__check" aria-hidden="true">
+                          ✓
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
           <div className="fd-picker__bar">
             <p className="fd-picker__count" aria-live="polite">
               {p.matchCount > 0 ? (
@@ -140,59 +196,11 @@ export function MainPage(p: MainPageProps) {
               </div>
             ) : null}
           </div>
-
-          {p.matchCount === 0 ? (
-            <div className="fd-empty">
-              <p>
-                <strong>&lsquo;{trimmed}&rsquo;</strong>에 맞는 재료를 찾지 못했어요. 다른 이름으로 검색해 보세요.
-              </p>
-              <button
-                type="button"
-                className="fd-btn fd-btn--ghost"
-                onClick={() => {
-                  p.onQueryChange('');
-                  inputRef.current?.focus();
-                }}
-              >
-                검색어 지우기
-              </button>
-            </div>
-          ) : (
-            <ul className="fd-index" aria-label="주재료 후보">
-              {p.items.map((item, i) => {
-                const on = selectedIds.has(item.id);
-                const locked = full && !on;
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className="fd-opt"
-                      aria-pressed={on}
-                      aria-disabled={locked || undefined}
-                      aria-describedby={locked ? fullId : undefined}
-                      onClick={() => {
-                        if (!locked) p.onToggle(item.id);
-                      }}
-                    >
-                      <span className="fd-opt__no" aria-hidden="true">
-                        {pad2(firstNo + i)}
-                      </span>
-                      <span className="fd-opt__label">
-                        <Label text={item.label} />
-                      </span>
-                      <span className="fd-opt__check" aria-hidden="true">
-                        {on ? '✓' : ''}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </div>
 
         <div className="fd-chosen" data-no-curl>
-          <p className="fd-label">
+          <p className="fd-chosen__label">
+            <Heart className="fd-chosen__heart" />
             고른 재료{' '}
             <span className="fd-chosen__count">
               {p.selected.length}/{p.maxMain}

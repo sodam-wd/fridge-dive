@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import type { ResultItem, ResultsPageProps } from '../../contracts.ts';
 import type { Ingredient } from '../../domain/types.ts';
+import { CurlyArrow, Heart, Sparkle, Squiggle, Star, Tape } from '../components/Doodles.tsx';
 import { PageShell } from '../components/PageShell.tsx';
 import { useFocusOnChange } from '../components/useFocusOnChange.ts';
 
@@ -11,8 +12,10 @@ function Article({ item, no, oneMissing }: { item: ResultItem; no: number; oneMi
   const used = labels(item.used);
   return (
     <li className="fd-article">
+      <Tape className="fd-tape--mini fd-article__tape" />
       <p className="fd-article__no" aria-hidden="true">
-        No.{no}
+        <span>No.</span>
+        {no}
       </p>
       <div className="fd-article__body">
         <p className="fd-article__combo">
@@ -31,19 +34,15 @@ function Article({ item, no, oneMissing }: { item: ResultItem; no: number; oneMi
         </p>
         {oneMissing && item.missing.length > 0 ? (
           <p className="fd-article__missing">
-            <span className="fd-article__tag">부족한 재료</span>{' '}
-            <strong>{labels(item.missing).join(', ')}</strong>
-            <span className="fd-article__missing-note"> 하나만 더 있으면 돼요</span>
+            <span className="fd-article__tag">부족한 재료</span> <strong>{labels(item.missing).join(', ')}</strong>
+            <span className="fd-sr-only"> 하나만 더 있으면 돼요</span>
           </p>
         ) : null}
-        <a className="fd-link" href={item.url} target="_blank" rel="noopener noreferrer" data-no-curl>
-          레시피 찾아보기 <span aria-hidden="true">↗</span>
-          <span className="fd-sr-only">
-            {' '}
-            ({item.dish.name}, 네이버 검색 새 탭에서 열림)
-          </span>
-        </a>
       </div>
+      <a className="fd-link" href={item.url} target="_blank" rel="noopener noreferrer" data-no-curl>
+        레시피 찾아보기 <span aria-hidden="true">↗</span>
+        <span className="fd-sr-only"> ({item.dish.name}, 네이버 검색 새 탭에서 열림)</span>
+      </a>
     </li>
   );
 }
@@ -93,16 +92,26 @@ export function ResultsPage(p: ResultsPageProps) {
   return (
     <PageShell
       tone="paper"
-      className={`fd-results${oneMissing ? ' fd-results--missing' : ''}${p.compact ? ' is-compact' : ''}`}
+      className={`fd-results${oneMissing ? ' fd-results--missing' : ''}${empty ? ' fd-results--empty' : ''}${p.compact ? ' is-compact' : ''}`}
       kicker={kicker}
       folio={folio}
       labelledBy={headingId}
       nav={nav}
+      deco={
+        <>
+          <Tape className="fd-tape--tl fd-tape--cobalt" />
+          <Star className="fd-results__star" />
+          <Sparkle className="fd-results__sparkle" />
+        </>
+      }
     >
-      <div className="fd-results__layout">
-        <div className="fd-results__head">
-          <p className="fd-display fd-display--big" lang="en" aria-hidden="true">
-            {oneMissing ? 'Just one more!' : empty ? 'Not yet, chef.' : 'Your fridge, remixed!'}
+      <div className="fd-center fd-results__stack">
+        <div className="fd-head">
+          <p className="fd-display" lang="en" aria-hidden="true">
+            <span className="fd-display__text">
+              {oneMissing ? 'Just one more!' : empty ? 'Not yet, chef.' : 'Your fridge, remixed!'}
+            </span>
+            <Squiggle className="fd-display__squiggle" />
           </p>
           <h1 id={headingId} ref={headingRef} tabIndex={-1} data-curl-focus className="fd-deck">
             {oneMissing
@@ -129,12 +138,14 @@ export function ResultsPage(p: ResultsPageProps) {
         </div>
 
         {empty ? (
-          <div className="fd-results__empty">
+          <div className="fd-results__empty fd-note">
+            <Heart className="fd-results__empty-heart" />
             <p>
               주재료를 바꾸거나 다른 재료를 더 골라 보세요. 확인하지 않은 재료가 필요한 요리는 정확하지 않을 수 있어
               추천하지 않았어요.
             </p>
             {p.hasMore ? <p>재료 하나만 더 있으면 만들 수 있는 요리는 &lsquo;추가 결과&rsquo;에서 볼 수 있어요.</p> : null}
+            <CurlyArrow className="fd-results__empty-arrow" />
           </div>
         ) : (
           <ol className={`fd-articles fd-articles--n${p.items.length}`} start={firstNo}>

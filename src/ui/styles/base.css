@@ -1,5 +1,5 @@
-/* Fridge Dive! — editorial base (tokens, frame, page shell, controls).
-   System fonts only: no external font requests. */
+/* Fridge Dive! — "sticker diary magazine" base (D23): tokens, frame, page shell, controls.
+   Titles use Jua (bundled locally, D24); body uses system sans. No external requests. */
 
 :root {
   --paper: #f4f2eb;
@@ -10,13 +10,16 @@
 
   --font-ko: 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui,
     -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Didot', 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --font-round: 'Jua', var(--font-ko);
+  --font-serif: 'Didot', 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;
 
   /* Curl hot-zones (motion, measured from the magazine edge) kept free of controls:
      forward bottom-right 64x64, backward bottom-left 56x56. */
   --corner: 64px;
   --corner-l: 56px;
   --target: 44px;
+  --radius: 18px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 *,
@@ -106,11 +109,12 @@ ol {
   height: min(calc(100dvh - 32px), calc((100vw - 32px) * 4 / 3));
   container: mag / size;
   overflow: hidden;
+  border-radius: 14px;
   background: var(--paper);
   box-shadow:
-    0 1px 0 rgba(34, 34, 34, 0.08),
-    0 18px 40px -18px rgba(38, 63, 160, 0.35),
-    0 2px 6px rgba(34, 34, 34, 0.08);
+    0 1px 0 rgba(34, 34, 34, 0.06),
+    0 22px 44px -20px rgba(38, 63, 160, 0.4),
+    0 3px 10px rgba(34, 34, 34, 0.08);
 }
 
 /* Mobile (portrait or landscape): full screen, safe-area handled by the page padding. */
@@ -118,6 +122,7 @@ ol {
   .fd-mag {
     width: 100%;
     height: 100%;
+    border-radius: 0;
     box-shadow: none;
   }
 }
@@ -128,16 +133,27 @@ ol {
   --bg: var(--paper);
   --fg: var(--ink);
   --muted: #55534f;
-  --rule: var(--ink);
   --accent: var(--cobalt);
+  --display: var(--cobalt);
+  --squiggle: var(--yellow);
+  --line: rgba(34, 34, 34, 0.55);
+  --shadow: var(--ink);
+  --opt-bg: var(--paper);
+  --opt-fg: var(--ink);
+  --opt-bd: var(--ink);
   --sel-bg: var(--cobalt);
   --sel-fg: var(--paper);
   --primary-bg: var(--yellow);
   --primary-fg: var(--ink);
   --primary-bd: var(--ink);
+  --ghost-bg: var(--paper);
+  --ghost-fg: var(--ink);
+  --ghost-bd: var(--ink);
   --focus: var(--cobalt);
   --sticker-bg: var(--yellow);
   --sticker-fg: var(--ink);
+  --doodle-a: var(--yellow);
+  --doodle-b: var(--cobalt);
 
   --pad: clamp(14px, 4.4cqmin, 40px);
   --gap: clamp(6px, 1.6cqh, 16px);
@@ -152,7 +168,11 @@ ol {
   overflow: hidden;
   padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
     max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
-  background: var(--bg);
+  /* Paper grain: soft dotted grid like a diary page (palette ink at very low alpha). */
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(34, 34, 34, 0.07) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
   color: var(--fg);
   font-size: var(--fs-body);
   line-height: 1.45;
@@ -161,126 +181,286 @@ ol {
 }
 
 .fd-page--yellow {
-  --bg: var(--yellow);
   --fg: var(--ink);
+  --bg: var(--yellow);
   --muted: #3d3a2c;
-  --rule: var(--ink);
   --accent: var(--cobalt);
-  --sel-bg: var(--ink);
-  --sel-fg: var(--yellow);
+  --display: var(--ink);
+  --squiggle: var(--cobalt);
+  --sel-bg: var(--cobalt);
+  --sel-fg: var(--paper);
   --primary-bg: var(--ink);
   --primary-fg: var(--yellow);
   --primary-bd: var(--ink);
   --focus: var(--ink);
   --sticker-bg: var(--paper);
-  --sticker-fg: var(--ink);
+  --doodle-a: var(--paper);
+  --doodle-b: var(--cobalt);
 }
 
 .fd-page--cobalt {
   --bg: var(--cobalt);
   --fg: var(--paper);
   --muted: #dcdff0;
-  --rule: var(--paper);
   --accent: var(--yellow);
+  --display: var(--paper);
+  --squiggle: var(--yellow);
+  --line: rgba(244, 242, 235, 0.6);
+  --shadow: #16245e;
+  --opt-bd: var(--ink);
   --sel-bg: var(--yellow);
   --sel-fg: var(--ink);
   --primary-bg: var(--yellow);
   --primary-fg: var(--ink);
-  --primary-bd: var(--yellow);
+  --primary-bd: var(--ink);
+  --ghost-bg: transparent;
+  --ghost-fg: var(--paper);
+  --ghost-bd: var(--paper);
   --focus: var(--yellow);
   --sticker-bg: var(--yellow);
-  --sticker-fg: var(--ink);
+  --doodle-a: var(--yellow);
+  --doodle-b: var(--paper);
+  background-image: radial-gradient(rgba(244, 242, 235, 0.1) 1px, transparent 1.4px);
+}
+
+/* decoration layer: tape, doodles, outlined numbers — never interactive */
+.fd-decolayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fd-masthead,
+.fd-body,
+.fd-nav {
+  position: relative;
+  z-index: 1;
 }
 
 .fd-masthead {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-display);
+  align-items: center;
+  gap: 10px;
   font-size: var(--fs-small);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   line-height: 1.2;
 }
 
-.fd-masthead__folio {
-  font-style: italic;
-  letter-spacing: 0.04em;
+.fd-masthead__kicker {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.38em 0.9em 0.34em;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.86em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fd-masthead__rule {
+  flex: 1 1 auto;
+  min-width: 12px;
+  height: 0;
+  border-top: 3px dotted var(--line);
+}
+
+.fd-masthead__folio {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5em;
+  height: 2.5em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--sticker-bg);
+  color: var(--sticker-fg);
+  border: 2px solid var(--ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: rotate(6deg);
 }
 
 .fd-body {
-  position: relative;
   min-height: 0;
   min-width: 0;
+}
+
+/* Every page centers its core content horizontally and vertically (D23). */
+.fd-center {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--gap);
+  text-align: center;
+  min-height: 0;
+}
+
+.fd-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--gap) * 0.7);
+  max-width: 100%;
 }
 
 .fd-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px 10px;
-  /* keep both bottom corner hot-zones free of controls */
-  padding-right: max(0px, calc(var(--corner) + 6px - max(var(--pad), env(safe-area-inset-right))));
-  padding-left: max(0px, calc(var(--corner-l) + 6px - max(var(--pad), env(safe-area-inset-left))));
+  /* keep both bottom corner hot-zones free of controls (>=72px right, >=60px left) */
+  padding-right: max(0px, calc(var(--corner) + 8px - max(var(--pad), env(safe-area-inset-right))));
+  padding-left: max(0px, calc(var(--corner-l) + 4px - max(var(--pad), env(safe-area-inset-left))));
+  padding-bottom: 4px;
   min-height: var(--target);
-  position: relative;
-  z-index: 5;
 }
 
 .fd-nav__hint {
-  flex: 1 1 140px;
+  order: -1;
+  flex: 1 1 100%;
   font-size: var(--fs-small);
   color: var(--muted);
   line-height: 1.3;
+  text-align: center;
 }
 
 /* ------------------------------------------------------------- typography */
 
+/* English display headline: rounded, cute, with a hand-drawn underline. */
 .fd-display {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  font-size: clamp(28px, min(8.6cqw, 6.4cqh), 60px);
-  color: var(--fg);
+  position: relative;
+  display: inline-block;
+  padding: 0 0.15em 0.12em;
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  font-size: clamp(26px, min(8.4cqw, 5.4cqh), 54px);
+  color: var(--display);
 }
 
-.fd-display--big {
-  font-size: clamp(30px, min(10.5cqw, 7.6cqh), 76px);
+.fd-display__text {
+  position: relative;
+  z-index: 1;
+}
+
+.fd-display__squiggle {
+  position: absolute;
+  z-index: 0;
+  left: 6%;
+  right: 6%;
+  bottom: -0.06em;
+  width: 88%;
+  height: 0.32em;
+  color: var(--squiggle);
+}
+
+.fd-display__sparkle {
+  position: absolute;
+  top: -0.3em;
+  right: -0.55em;
+  width: 0.55em;
+  height: 0.55em;
+  color: var(--accent);
+  transform: rotate(12deg);
 }
 
 .fd-deck {
-  font-family: var(--font-ko);
-  font-weight: 800;
-  font-size: clamp(18px, min(4.6cqw, 3.4cqh), 28px);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: clamp(20px, min(5.4cqw, 3.6cqh), 32px);
+  line-height: 1.28;
+  letter-spacing: -0.005em;
   outline: none;
-}
-
-.fd-label {
-  font-size: var(--fs-small);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--muted);
+  max-width: 20em;
 }
 
 .fd-sticker {
   display: inline-block;
-  padding: 0.35em 0.8em;
+  padding: 0.32em 0.95em 0.28em;
   background: var(--sticker-bg);
   color: var(--sticker-fg);
   border: 2px solid var(--ink);
   border-radius: 999px;
-  font-weight: 800;
+  font-family: var(--font-round);
+  font-weight: 400;
   transform: rotate(-3deg);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ---------------------------------------------------------------- doodles */
+
+.fd-doodle {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Masking tape: translucent strip with torn (zig-zag) ends. */
+.fd-tape {
+  position: absolute;
+  display: block;
+  width: clamp(70px, 18cqw, 128px);
+  height: clamp(20px, 3.4cqmin, 28px);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2px, transparent 2px 7px),
+    color-mix(in srgb, var(--yellow) 78%, transparent);
+  clip-path: polygon(
+    0 6%, 4% 0, 8% 8%, 92% 0, 96% 8%, 100% 2%,
+    97% 26%, 100% 50%, 97% 74%, 100% 98%,
+    96% 92%, 92% 100%, 8% 92%, 4% 100%, 0 94%,
+    3% 74%, 0 50%, 3% 26%
+  );
+  pointer-events: none;
+}
+
+.fd-tape--cobalt {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 2px, transparent 2px 7px),
+    color-mix(in srgb, var(--cobalt) 45%, transparent);
+}
+
+.fd-page--yellow .fd-tape:not(.fd-tape--mini) {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 2px, transparent 2px 7px),
+    color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+.fd-tape--tl {
+  top: -4px;
+  left: 34%;
+  transform: rotate(-7deg);
+}
+
+.fd-tape--tr {
+  top: -3px;
+  right: 30%;
+  transform: rotate(6deg);
+}
+
+.fd-tape--mini {
+  width: clamp(44px, 10cqmin, 64px);
+  height: clamp(14px, 2.4cqmin, 20px);
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  z-index: 2;
 }
 
 /* --------------------------------------------------------------- controls */
@@ -292,136 +472,188 @@ ol {
   gap: 0.4em;
   min-height: var(--target);
   min-width: var(--target);
-  padding: 0 1.05em;
-  border: 2px solid var(--fg);
+  padding: 0 1.1em;
+  border: 2px solid var(--ghost-bd);
   border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  font-weight: 800;
-  font-size: var(--fs-body);
+  background: var(--ghost-bg);
+  color: var(--ghost-fg);
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: clamp(16px, 2.3cqmin, 18px);
   line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--shadow);
   transition:
-    transform 0.12s ease,
-    background-color 0.12s ease;
+    transform 0.18s var(--spring),
+    box-shadow 0.18s ease,
+    background-color 0.15s ease;
 }
 
 .fd-btn--primary {
   background: var(--primary-bg);
   color: var(--primary-fg);
   border-color: var(--primary-bd);
-  box-shadow: 3px 3px 0 var(--fg);
-}
-
-.fd-btn--primary:not([aria-disabled='true']):active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--fg);
+  box-shadow:
+    0 4px 0 var(--shadow),
+    0 10px 16px -10px rgba(34, 34, 34, 0.45);
 }
 
 .fd-btn--xl {
-  min-height: 54px;
-  padding: 0 1.4em;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(19px, 3.2cqmin, 26px);
+  min-height: 56px;
+  padding: 0 1.5em;
+  font-size: clamp(20px, 3.4cqmin, 26px);
   letter-spacing: 0.02em;
 }
 
 .fd-btn--icon {
   padding: 0;
+  font-family: var(--font-ko);
   font-size: 22px;
-  border-width: 1.5px;
+  font-weight: 800;
 }
 
 .fd-btn[aria-disabled='true'],
 .fd-btn:disabled {
   background: transparent;
   color: var(--fg);
+  border-color: var(--fg);
   border-style: dashed;
   box-shadow: none;
   cursor: not-allowed;
   opacity: 0.62;
 }
 
-.fd-btn:hover:not(:disabled):not([aria-disabled='true']) {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .fd-btn:hover:not(:disabled):not([aria-disabled='true']) {
+    transform: translateY(-2px) rotate(-1deg);
+    box-shadow: 0 5px 0 var(--shadow);
+  }
+  .fd-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
+    box-shadow:
+      0 6px 0 var(--shadow),
+      0 12px 18px -10px rgba(34, 34, 34, 0.45);
+  }
+}
+
+.fd-btn:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 0 0 var(--shadow);
+  transition-duration: 0.06s;
 }
 
 .fd-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3em;
   min-height: var(--target);
-  color: var(--accent);
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.fd-page--paper .fd-link {
+  padding: 0 1em;
+  border: 2px solid var(--cobalt);
+  border-radius: 999px;
+  background: var(--paper);
   color: var(--cobalt);
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--cobalt);
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s ease;
 }
 
-/* Toggle option (index style: thin rules, not cards). */
+@media (hover: hover) {
+  .fd-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--cobalt);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.fd-link:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--cobalt);
+}
+
+/* Toggle option: squishy rounded pill. */
 .fd-opt {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  justify-content: center;
+  gap: 0.45em;
   width: 100%;
   min-height: var(--target);
-  padding: 4px 8px;
-  border: 0;
-  border-top: 1px solid var(--rule);
-  border-radius: 0;
-  background: transparent;
-  color: var(--fg);
-  font-weight: 700;
+  padding: 4px 12px;
+  border: 2px solid var(--opt-bd);
+  border-radius: 999px;
+  background: var(--opt-bg);
+  color: var(--opt-fg);
+  font-family: var(--font-round);
+  font-weight: 400;
   font-size: var(--fs-body);
-  line-height: 1.25;
-  text-align: left;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--shadow);
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .fd-opt__label {
-  flex: 1 1 auto;
   min-width: 0;
 }
 
-.fd-opt__no {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 0.8em;
-  color: var(--muted);
-  min-width: 1.6em;
-}
-
 .fd-opt__check {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-family: var(--font-ko);
+  font-size: 0.8em;
   font-weight: 900;
+  line-height: 1;
 }
 
 .fd-opt[aria-pressed='true'] {
   background: var(--sel-bg);
   color: var(--sel-fg);
-}
-
-.fd-opt[aria-pressed='true'] .fd-opt__no {
-  color: inherit;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow);
 }
 
 .fd-opt[aria-disabled='true'] {
   cursor: not-allowed;
+  border-style: dashed;
+  box-shadow: none;
   color: var(--muted);
+  background: transparent;
 }
 
 @media (hover: hover) {
   .fd-opt:not([aria-pressed='true']):not([aria-disabled='true']):hover {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    transform: translateY(-2px) rotate(-1.2deg);
+    box-shadow: 0 5px 0 var(--shadow);
   }
+}
+
+.fd-opt:not([aria-disabled='true']):active {
+  transform: translateY(3px) scale(0.96);
+  box-shadow: 0 0 0 var(--shadow);
+  transition-duration: 0.06s;
 }
 
 .fd-chip {
@@ -429,14 +661,32 @@ ol {
   align-items: center;
   gap: 0.45em;
   min-height: var(--target);
-  padding: 0 0.6em 0 0.95em;
+  padding: 0 0.55em 0 1em;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--yellow);
   color: var(--ink);
-  font-weight: 800;
+  font-family: var(--font-round);
+  font-weight: 400;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--ink);
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s ease;
+}
+
+.fd-chips li:nth-child(odd) .fd-chip {
+  transform: rotate(-2deg);
+}
+
+.fd-chips li:nth-child(even) .fd-chip {
+  transform: rotate(2deg);
+}
+
+.fd-chips li .fd-chip:active {
+  transform: translateY(3px) scale(0.96);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 .fd-chip__x {
@@ -447,8 +697,24 @@ ol {
   border-radius: 50%;
   background: var(--ink);
   color: var(--yellow);
+  font-family: var(--font-ko);
   font-size: 0.85em;
+  font-weight: 800;
   line-height: 1;
+}
+
+/* soft rounded note (empty states) */
+.fd-note {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 30em;
+  padding: 16px 20px;
+  border: 2px dashed var(--fg);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--yellow) 30%, var(--paper));
+  color: var(--ink);
 }
 
 /* ------------------------------------------------------------------ focus */
@@ -459,35 +725,46 @@ ol {
 
 .fd-page :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.fd-page .fd-opt:focus-visible {
-  outline-offset: -3px;
+  outline-offset: 3px;
 }
 
 .fd-page [tabindex='-1']:focus-visible {
   outline: 2px dashed var(--focus);
   outline-offset: 4px;
+  border-radius: 8px;
 }
 
 input.fd-search__input:focus-visible,
 input.fd-search__input:focus {
   outline: 3px solid var(--focus);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fd-btn,
-  .fd-btn--primary:active {
-    transition: none;
-    transform: none;
+  .fd-opt,
+  .fd-chip,
+  .fd-link {
+    transition: none !important;
+  }
+  .fd-btn:hover,
+  .fd-btn:active,
+  .fd-opt:hover,
+  .fd-opt:active,
+  .fd-link:hover,
+  .fd-link:active,
+  .fd-chip:active {
+    transform: none !important;
   }
 }
 
 @media (forced-colors: active) {
   .fd-opt[aria-pressed='true'],
   .fd-btn--primary {
-    border: 2px solid CanvasText;
+    border: 3px solid CanvasText;
+  }
+  .fd-tape,
+  .fd-decolayer {
+    display: none;
   }
 }

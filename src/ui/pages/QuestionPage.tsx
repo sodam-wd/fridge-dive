@@ -1,12 +1,13 @@
 import { useId, useRef } from 'react';
 import type { QuestionPageProps } from '../../contracts.ts';
 import { asset } from '../components/asset.ts';
+import { Heart, Sparkle, Squiggle, Star, Tape } from '../components/Doodles.tsx';
 import { Label } from '../components/Label.tsx';
 import { PageShell, type Tone } from '../components/PageShell.tsx';
 import { useFocusOnChange } from '../components/useFocusOnChange.ts';
 
 const TONES: Tone[] = ['paper', 'yellow', 'cobalt'];
-const TITLES = ['Better together!', 'One more thing!'];
+const TITLES = ['Better together!', 'One more thing!', 'Almost there!'];
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 export function QuestionPage(p: QuestionPageProps) {
@@ -20,7 +21,7 @@ export function QuestionPage(p: QuestionPageProps) {
   const title = TITLES[p.index % TITLES.length];
   const no = pad2(p.index + 1);
   const selected = new Set(p.selectedIds);
-  // Images only on paper/yellow pages and when the viewport is roomy.
+  // The still-life photo only on paper/yellow pages and when the viewport is roomy.
   const showStill = !p.compact && tone !== 'cobalt';
 
   const next = () => {
@@ -30,10 +31,18 @@ export function QuestionPage(p: QuestionPageProps) {
   return (
     <PageShell
       tone={tone}
-      className={`fd-question${p.compact ? ' is-compact' : ''}`}
+      className={`fd-question fd-question--${p.index % 3}${p.compact ? ' is-compact' : ''}`}
       kicker={<>QUESTION {no}</>}
       folio={pad2(p.index + 2)}
       labelledBy={headingId}
+      deco={
+        <>
+          <span className="fd-bigno">Q{p.index + 1}</span>
+          <Tape className={p.index % 2 ? 'fd-tape--tl' : 'fd-tape--tr'} />
+          <Star className="fd-question__star" />
+          <Heart className="fd-question__heart" />
+        </>
+      }
       nav={
         <>
           <button type="button" className="fd-btn fd-btn--ghost" onClick={p.onPrev}>
@@ -56,13 +65,21 @@ export function QuestionPage(p: QuestionPageProps) {
         </>
       }
     >
-      <div className="fd-question__layout">
-        <div className="fd-question__head">
-          <p className="fd-display fd-display--big" lang="en" aria-hidden="true">
-            {title}
+      <div className="fd-center fd-question__stack">
+        <div className="fd-head">
+          {showStill ? (
+            <span className="fd-question__still fd-deco" aria-hidden="true">
+              <Tape className="fd-tape--mini" />
+              <img src={asset('ingredients.png')} alt="" draggable={false} />
+            </span>
+          ) : null}
+          <p className="fd-display" lang="en" aria-hidden="true">
+            <span className="fd-display__text">{title}</span>
+            <Squiggle className="fd-display__squiggle" />
+            <Sparkle className="fd-display__sparkle" />
           </p>
           <p className="fd-question__mains">
-            <span className="fd-question__mains-label">현재 주재료</span>{' '}
+            <span className="fd-question__mains-label">오늘의 주재료</span>{' '}
             {p.mains.map((m, i) => (
               <span key={m.id}>
                 {i > 0 ? <span aria-hidden="true"> + </span> : null}
@@ -77,10 +94,7 @@ export function QuestionPage(p: QuestionPageProps) {
             <span className="fd-sr-only">질문 {p.index + 1}. </span>
             {p.question.prompt}
           </h1>
-          <p className="fd-question__help">여러 개 고를 수 있어요.</p>
-          {showStill ? (
-            <img className="fd-question__still fd-deco" src={asset('ingredients.png')} alt="" aria-hidden="true" draggable={false} />
-          ) : null}
+          <p className="fd-question__help">여러 개 골라도 돼요. 톡톡!</p>
         </div>
 
         <div className="fd-answers" role="group" aria-labelledby={headingId} data-no-curl>
@@ -109,10 +123,6 @@ export function QuestionPage(p: QuestionPageProps) {
             <span className="fd-opt__sub">이 중엔 없어요</span>
           </button>
         </div>
-
-        <p className="fd-question__bigno fd-deco" aria-hidden="true">
-          <span>Q.{no}</span>
-        </p>
       </div>
     </PageShell>
   );

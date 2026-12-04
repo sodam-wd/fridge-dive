@@ -16,13 +16,15 @@ interface PageShellProps {
   folio: string;
   labelledBy: string;
   children: ReactNode;
-  /** Bottom navigation row (kept clear of the bottom-right curl corner). */
+  /** Bottom navigation row (kept clear of both bottom curl corners). */
   nav?: ReactNode;
   navLabel?: string;
+  /** Purely decorative layer (tape, doodles) painted behind the content. */
+  deco?: ReactNode;
 }
 
-/** One magazine page: masthead rule / body / nav. Fills the frame, never scrolls. */
-export function PageShell({ tone, className, kicker, folio, labelledBy, children, nav, navLabel = '페이지 이동' }: PageShellProps) {
+/** One magazine page: sticker masthead / centered body / nav. Fills the frame, never scrolls. */
+export function PageShell({ tone, className, kicker, folio, labelledBy, children, nav, navLabel = '페이지 이동', deco }: PageShellProps) {
   return (
     <section
       className={`fd-page fd-page--${tone}${className ? ` ${className}` : ''}`}
@@ -30,8 +32,14 @@ export function PageShell({ tone, className, kicker, folio, labelledBy, children
       data-bg={TONE_BG[tone]}
       aria-labelledby={labelledBy}
     >
+      {deco ? (
+        <div className="fd-decolayer" aria-hidden="true">
+          {deco}
+        </div>
+      ) : null}
       <header className="fd-masthead">
         <span className="fd-masthead__kicker">{kicker}</span>
+        <span className="fd-masthead__rule" aria-hidden="true" />
         <span className="fd-masthead__folio">
           <span className="fd-sr-only">페이지 </span>
           {folio}
