@@ -2,8 +2,9 @@
 // Pure and deterministic: no network, no storage, no mutation of inputs.
 import { DISHES, INGREDIENTS, MAIN_IDS } from './data.ts';
 import {
+  OPTION_MAX,
+  OPTION_MIN,
   QUESTION_MAX,
-  QUESTION_MIN,
   type Dish,
   type EngineApi,
   type Ingredient,
@@ -13,13 +14,11 @@ import {
   type Session,
 } from './types.ts';
 
-const OPTION_MIN = 2;
-const OPTION_MAX = 6;
 const PROMPT = '이 중에 지금 있는 재료를 모두 골라 주세요';
-/** Weight of an optional-ingredient use relative to a required one when scoring question options. */
-const OPTIONAL_WEIGHT = 0.25;
-/** After QUESTION_MIN questions, keep asking only while some dish is within this many unknown required ingredients. */
-const NEAR_UNKNOWN_LIMIT = 2;
+/** Value of a dish with n unconfirmed required ingredients: ready = 1, one missing = 0.5, … */
+const closeness = (n: number) => 0.5 ** n;
+/** Tiny bonus for asking an optional ingredient (only enriches "활용 재료", never unlocks a dish). */
+const OPTIONAL_WEIGHT = 0.01;
 
 const INGREDIENT_BY_ID = new Map(INGREDIENTS.map((i) => [i.id, i]));
 const DISH_BY_ID = new Map(DISHES.map((d) => [d.id, d]));
@@ -49,6 +48,47 @@ function knownSet(s: Session): Set<IngredientId> {
   return known;
 }
 
+interface Target {
+  /** Unconfirmed required ingredients. */
+  unknown: IngredientId[];
+  /** Dishes needing a main as a required item (and using more mains) matter more. */
+  weight: number;
+}
+
+/**
+ * D22: only QUESTION_MAX × OPTION_MAX ingredients can ever be confirmed, so every slot must count.
+ * Greedily plan the remaining slots: each step adds the ingredient whose confirmation raises the
+ * total closeness-to-ready of the candidate dishes the most. Shared required items (소금, 식용유,
+ * 양파, 대파 …) naturally win because they move many dishes at once. The current question asks the
+ * first slots of that plan; the plan is rebuilt after every answer, so it adapts to "no" answers.
+ */
+function planOptions(targets: Target[], optional: Map<IngredientId, number>, slots: number): IngredientId[] {
+  const pool = new Set<IngredientId>(optional.keys());
+  for (const t of targets) t.unknown.forEach((id) => pool.add(id));
+  const remaining = targets.map((t) => new Set(t.unknown));
+  const plan: IngredientId[] = [];
+  while (plan.length < slots && pool.size > 0) {
+    let best: IngredientId | undefined;
+    let bestGain = -1;
+    for (const id of pool) {
+      let gain = optional.get(id) ?? 0;
+      targets.forEach((t, n) => {
+        const left = remaining[n];
+        if (left.has(id)) gain += t.weight * (closeness(left.size - 1) - closeness(left.size));
+      });
+      if (gain > bestGain || (gain === bestGain && order(id) < order(best!))) {
+        best = id;
+        bestGain = gain;
+      }
+    }
+    if (best === undefined || bestGain <= 0) break;
+    plan.push(best);
+    pool.delete(best);
+    remaining.forEach((left) => left.delete(best!));
+  }
+  return plan;
+}
+
 function nextQuestion(s: Session): Question | null {
   const asked = s.questionHistory.length;
   if (asked >= QUESTION_MAX) return null;
@@ -56,38 +96,25 @@ function nextQuestion(s: Session): Question | null {
   if (dishes.length === 0) return null;
 
   const known = knownSet(s);
-  const have = new Set([...s.mainIds, ...s.availableIds]);
-  const reqScore = new Map<IngredientId, number>();
-  const optScore = new Map<IngredientId, number>();
-  let nearExists = false;
-
+  const targets: Target[] = [];
+  const optional = new Map<IngredientId, number>();
   for (const d of dishes) {
-    const unknownReq = d.requiredIds.filter((id) => !have.has(id) && !known.has(id));
-    if (unknownReq.length > 0 && unknownReq.length <= NEAR_UNKNOWN_LIMIT) nearExists = true;
-    // Dishes closer to "ready" make their missing ingredients more valuable to ask about.
-    const w = unknownReq.length > 0 ? 1 / unknownReq.length : 0;
-    for (const id of unknownReq) reqScore.set(id, (reqScore.get(id) ?? 0) + w);
+    const requiredMains = s.mainIds.filter((id) => d.requiredIds.includes(id)).length;
+    const weight = requiredMains > 0 ? 1 + 0.5 * (requiredMains - 1) : 0.5;
+    const unknown = d.requiredIds.filter((id) => !known.has(id));
+    if (unknown.length > 0) targets.push({ unknown, weight });
     for (const id of d.optionalIds) {
-      if (!known.has(id)) optScore.set(id, (optScore.get(id) ?? 0) + OPTIONAL_WEIGHT);
+      if (!known.has(id)) optional.set(id, (optional.get(id) ?? 0) + OPTIONAL_WEIGHT * weight);
     }
   }
 
-  // Stop once the minimum is reached and nothing close to ready is left to unlock.
-  if (asked >= QUESTION_MIN && (reqScore.size === 0 || !nearExists)) return null;
+  const pagesLeft = QUESTION_MAX - asked;
+  const plan = planOptions(targets, optional, pagesLeft * OPTION_MAX);
+  if (plan.length < OPTION_MIN) return null;
 
-  const score = (id: IngredientId) => (reqScore.get(id) ?? 0) + (optScore.get(id) ?? 0);
-  const byScore = (a: IngredientId, b: IngredientId) => score(b) - score(a) || order(a) - order(b);
-  // Required-unlocking ingredients first, then optional ones (they only enrich "활용 재료").
-  const pool = [
-    ...[...reqScore.keys()].sort(byScore),
-    ...[...optScore.keys()].filter((id) => !reqScore.has(id)).sort(byScore),
-  ];
-  if (pool.length < OPTION_MIN) return null;
-
-  // Spread the pool so small pools still reach QUESTION_MIN questions; big pools use 6 per page.
-  const pagesLeft = asked < QUESTION_MIN ? QUESTION_MIN - asked : QUESTION_MAX - asked;
-  const size = Math.min(OPTION_MAX, Math.max(OPTION_MIN, Math.ceil(pool.length / pagesLeft)));
-  const options = pool.slice(0, size);
+  // Spread a small plan so it still fills the remaining pages; a big one uses OPTION_MAX per page.
+  const size = Math.min(OPTION_MAX, Math.max(OPTION_MIN, Math.ceil(plan.length / pagesLeft)));
+  const options = plan.slice(0, size);
 
   return { id: `q${asked + 1}-${options.join('.')}`, prompt: PROMPT, optionIds: options };
 }
