@@ -66,7 +66,10 @@ export default function App() {
 
   // ---- derived: main list
   const matches = useMemo(() => engine.searchIngredients(query), [query]);
-  const pageSize = compact ? MAIN_PAGE_SIZE_COMPACT : MAIN_PAGE_SIZE;
+  // D25: per-page counts shrink until the page reports that it fits vertically.
+  const [mainCap, setMainCap] = useState(MAIN_PAGE_SIZE);
+  const [resultsCap, setResultsCap] = useState(3);
+  const pageSize = Math.min(mainCap, compact ? MAIN_PAGE_SIZE_COMPACT : MAIN_PAGE_SIZE);
   const listPageCount = Math.max(1, Math.ceil(matches.length / pageSize));
   const safeListPage = Math.min(listPage, listPageCount - 1);
   const listItems = matches.slice(safeListPage * pageSize, (safeListPage + 1) * pageSize);
@@ -91,7 +94,13 @@ export default function App() {
   );
 
   // ---- derived: results
-  const perPage = compact ? 2 : 3;
+  const perPage = Math.min(resultsCap, compact ? 2 : 3);
+  const onMainFit = useCallback((fits: boolean) => {
+    if (!fits) setMainCap((c) => (c > 6 ? 6 : 3));
+  }, []);
+  const onResultsFit = useCallback((fits: boolean) => {
+    if (!fits) setResultsCap((c) => Math.max(1, c - 1));
+  }, []);
   const finalSession = useMemo(() => sessionAt(questions.length), [sessionAt, questions.length]);
   const recommendation = useMemo(() => engine.recommend(finalSession), [finalSession]);
   const readyPageCount = Math.max(1, Math.ceil(recommendation.ready.length / perPage));
@@ -232,7 +241,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onResize = () => curl.current?.resize();
+    const onResize = () => {
+      curl.current?.resize();
+      // Re-measure from the largest count; pages report again and shrink if needed.
+      setMainCap(MAIN_PAGE_SIZE);
+      setResultsCap(3);
+    };
     window.addEventListener('resize', onResize);
     window.visualViewport?.addEventListener('resize', onResize);
     return () => {
@@ -267,6 +281,7 @@ export default function App() {
           onNext={next}
           onPrev={prev}
           compact={compact}
+          onFit={onMainFit}
         />
       );
       break;
@@ -323,6 +338,7 @@ export default function App() {
           onRestart={restart}
           onEditIngredients={editIngredients}
           compact={compact}
+          onFit={onResultsFit}
         />
       );
       break;
@@ -347,6 +363,7 @@ export default function App() {
           onRestart={restart}
           onEditIngredients={editIngredients}
           compact={compact}
+          onFit={onResultsFit}
         />
       );
       break;

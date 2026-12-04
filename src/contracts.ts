@@ -60,6 +60,12 @@ export interface MainPageProps {
   onPrev: () => void;
   /** Compact viewport → hide decoration (open fridge) and shorter list. */
   compact: boolean;
+  /**
+   * Vertical fit report (D25). Call from useLayoutEffect after every layout/resize with
+   * `false` when the content (list) does not fully fit above the nav row; App then shows fewer
+   * items per page and re-renders. Never call with false when it fits (avoid loops).
+   */
+  onFit?: (fits: boolean) => void;
 }
 
 export interface QuestionPageProps {
@@ -105,6 +111,12 @@ export interface ResultsPageProps {
   /** Jump back to main-ingredient page to edit (empty state). */
   onEditIngredients: () => void;
   compact: boolean;
+  /**
+   * Vertical fit report (D25). Call from useLayoutEffect after every layout/resize with
+   * `false` when the content (list) does not fully fit above the nav row; App then shows fewer
+   * items per page and re-renders. Never call with false when it fits (avoid loops).
+   */
+  onFit?: (fits: boolean) => void;
 }
 
 /** Wrapper that centers a 3:4 portrait magazine on desktop / fills the screen on mobile (100dvh + safe-area). */
