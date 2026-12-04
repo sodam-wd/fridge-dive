@@ -29,7 +29,7 @@ export interface Question {
   id: string;
   /** Korean question line, e.g. "이 중에 냉장고에 있는 재료를 모두 골라 주세요" */
   prompt: string;
-  /** 2–6 ingredient ids, never including already-confirmed or main ingredients. */
+  /** 2–4 ingredient ids (D22), never including already-confirmed or main ingredients. */
   optionIds: IngredientId[];
 }
 
@@ -69,7 +69,10 @@ export interface Recommendation {
 
 export const MAX_MAIN = 3;
 export const QUESTION_MIN = 3;
-export const QUESTION_MAX = 5;
+/** D22: options per question */
+export const OPTION_MIN = 2;
+export const OPTION_MAX = 4;
+export const QUESTION_MAX = 3;
 export const MAIN_PAGE_SIZE = 9;
 export const MAIN_PAGE_SIZE_COMPACT = 6;
 
