@@ -4,6 +4,7 @@ import { asset } from '../components/asset.ts';
 import { Heart, Sparkle, Squiggle, Tape } from '../components/Doodles.tsx';
 import { Label } from '../components/Label.tsx';
 import { PageShell } from '../components/PageShell.tsx';
+import { useFitReport } from '../components/useFitReport.ts';
 import { useFocusOnChange } from '../components/useFocusOnChange.ts';
 
 export function MainPage(p: MainPageProps) {
@@ -15,6 +16,8 @@ export function MainPage(p: MainPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useFocusOnChange(headingRef, 'main');
+  const stackRef = useRef<HTMLDivElement>(null);
+  useFitReport(stackRef, p.onFit, [p.items, p.listPage, p.compact, p.selected.length, p.matchCount, p.onFit]);
 
   const selectedIds = new Set(p.selected.map((s) => s.id));
   const full = p.selected.length >= p.maxMain;
@@ -63,7 +66,7 @@ export function MainPage(p: MainPageProps) {
         </>
       }
     >
-      <div className="fd-center fd-main__stack">
+      <div ref={stackRef} className="fd-center fd-main__stack">
         <div className="fd-head">
           {!p.compact ? (
             <span className="fd-main__polaroid fd-deco" aria-hidden="true">

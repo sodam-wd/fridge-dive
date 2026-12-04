@@ -18,7 +18,10 @@
   --corner: 64px;
   --corner-l: 56px;
   --target: 44px;
-  --radius: 18px;
+  /* D25: slightly-rounded rectangles instead of pills (tiny round stickers stay round). */
+  --radius: 12px;
+  --r-ctl: 10px;
+  --r-sm: 6px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -253,7 +256,7 @@ ol {
   min-width: 0;
   padding: 0.38em 0.9em 0.34em;
   border: 2px solid var(--fg);
-  border-radius: 999px;
+  border-radius: 8px;
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: 0.86em;
@@ -295,6 +298,19 @@ ol {
   min-width: 0;
 }
 
+/* Fixed rows, so the body keeps the flexible row even when the masthead is hidden. */
+.fd-masthead {
+  grid-row: 1;
+}
+
+.fd-body {
+  grid-row: 2;
+}
+
+.fd-nav {
+  grid-row: 3;
+}
+
 /* Every page centers its core content horizontally and vertically (D23). */
 .fd-center {
   height: 100%;
@@ -328,6 +344,13 @@ ol {
   padding-bottom: 4px;
   min-height: var(--target);
 }
+
+.fd-nav > .fd-btn {
+  flex: 0 0 auto;
+}
+
+/* Optional label part (" 시작", " 이전"): hidden visually on tight rows but kept in the
+   accessible name. Its leading space collapses visually (flex gap spaces it). */
 
 .fd-nav__hint {
   order: -1;
@@ -397,7 +420,7 @@ ol {
   background: var(--sticker-bg);
   color: var(--sticker-fg);
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   font-family: var(--font-round);
   font-weight: 400;
   transform: rotate(-3deg);
@@ -474,7 +497,7 @@ ol {
   min-width: var(--target);
   padding: 0 1.1em;
   border: 2px solid var(--ghost-bd);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   background: var(--ghost-bg);
   color: var(--ghost-fg);
   font-family: var(--font-round);
@@ -551,7 +574,7 @@ ol {
   min-height: var(--target);
   padding: 0 1em;
   border: 2px solid var(--cobalt);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   background: var(--paper);
   color: var(--cobalt);
   font-family: var(--font-round);
@@ -579,7 +602,7 @@ ol {
   box-shadow: 0 0 0 var(--cobalt);
 }
 
-/* Toggle option: squishy rounded pill. */
+/* Toggle option: squishy slightly-rounded tile. */
 .fd-opt {
   position: relative;
   display: flex;
@@ -590,7 +613,7 @@ ol {
   min-height: var(--target);
   padding: 4px 12px;
   border: 2px solid var(--opt-bd);
-  border-radius: 999px;
+  border-radius: var(--r-ctl);
   background: var(--opt-bg);
   color: var(--opt-fg);
   font-family: var(--font-round);
@@ -663,7 +686,7 @@ ol {
   min-height: var(--target);
   padding: 0 0.55em 0 1em;
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--yellow);
   color: var(--ink);
   font-family: var(--font-round);
@@ -712,7 +735,7 @@ ol {
   max-width: 30em;
   padding: 16px 20px;
   border: 2px dashed var(--fg);
-  border-radius: 22px;
+  border-radius: 14px;
   background: color-mix(in srgb, var(--yellow) 30%, var(--paper));
   color: var(--ink);
 }
@@ -766,5 +789,18 @@ input.fd-search__input:focus {
   .fd-tape,
   .fd-decolayer {
     display: none;
+  }
+}
+
+/* ------------------------------------------------- tight (mobile) nav row
+   All nav buttons on ONE row (D25): tighter padding/font, still >=44px tall,
+   corner clearances above are untouched. */
+@container mag (max-width: 480px) {
+  .fd-nav {
+    gap: 6px 6px;
+  }
+  .fd-nav > .fd-btn:not(.fd-btn--xl) {
+    padding: 0 0.7em;
+    font-size: 16px;
   }
 }
